@@ -14,12 +14,14 @@ export function GradientBackground({ children, style }: Props) {
     const glowAnim = useRef(new Animated.Value(0)).current;
 
     useEffect(() => {
-        Animated.loop(
+        const glow = Animated.loop(
             Animated.sequence([
                 Animated.timing(glowAnim, { toValue: 1, duration: 4000, useNativeDriver: true }),
                 Animated.timing(glowAnim, { toValue: 0, duration: 4000, useNativeDriver: true }),
             ])
-        ).start();
+        );
+        glow.start();
+        return () => glow.stop();
     }, []);
 
     const glowOpacity = glowAnim.interpolate({
@@ -50,6 +52,7 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         position: 'relative',
+        overflow: 'hidden',
     },
     glowOrb: {
         position: 'absolute',

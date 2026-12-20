@@ -1,3 +1,5 @@
+import { useFocusEffect } from 'expo-router';
+import { demo, readExamples } from '@/constants/demo';
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, ScrollView, View, Dimensions, TouchableOpacity } from 'react-native';
 import { GradientBackground } from '@/components/GradientBackground';
@@ -18,14 +20,11 @@ export default function TrendingScreen() {
   const [problems, setProblems] = useState<any[]>([]);
   const [categories, setCategories] = useState<CategoryData[]>([]);
 
-  useEffect(() => {
-    fetchData();
-  }, []);
+  useFocusEffect(React.useCallback(() => { void fetchData(); }, []));
 
   const fetchData = async () => {
     try {
-      const res = await fetch(`${API_URL}/problems`);
-      const data = await res.json();
+      const data = demo ? readExamples() : await (await fetch(`${API_URL}/problems`)).json();
       setProblems(data);
 
       // Calculate category breakdown

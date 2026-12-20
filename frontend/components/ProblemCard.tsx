@@ -8,9 +8,11 @@ import * as Haptics from 'expo-haptics';
 export interface Problem {
     id: number;
     title: string;
+    description?: string;
     score: number;
     tags?: string[];
     isFounding?: boolean;
+    voted?: boolean;
 }
 
 interface Props {
@@ -24,6 +26,10 @@ export function ProblemCard({ problem, onVote }: Props) {
     const scaleAnim = useRef(new Animated.Value(1)).current;
     const pulseAnim = useRef(new Animated.Value(1)).current;
 
+    useEffect(()=>{
+        setVoteCount(problem.score);
+        if(problem.voted!==undefined) setHasVoted(problem.voted);
+    },[problem.score,problem.voted]);
     const handleVote = (e: any) => {
         e.stopPropagation();
         if (hasVoted) return;

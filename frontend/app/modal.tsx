@@ -1,3 +1,4 @@
+import { demo, readExamples } from '@/constants/demo';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StyleSheet, View, ScrollView, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
 import { useEffect, useState } from 'react';
@@ -17,10 +18,12 @@ export default function ProblemDetailsScreen() {
 
   useEffect(() => {
     if (id) fetchDetails();
+    else setLoading(false);
   }, [id]);
 
   const fetchDetails = async () => {
     try {
+      if(demo){setProblem(readExamples().find(item=>item.id===Number(id)));return;}
       const res = await fetch(`${API_URL}/problems/${id}`);
       const data = await res.json();
       setProblem(data);
@@ -43,7 +46,16 @@ export default function ProblemDetailsScreen() {
     );
   }
 
-  if (!problem) return null;
+  if (!problem) return (
+    <GradientBackground style={{ justifyContent: 'center', padding: 24 }}>
+      <ThemedText style={{ color: '#fff' }}>
+        {demo ? 'Example unavailable. Local entries disappear on reload.' : 'This problem is unavailable.'}
+      </ThemedText>
+      <TouchableOpacity accessibilityRole="button" style={{ paddingVertical: 16 }} onPress={() => router.replace('/')}>
+        <ThemedText style={styles.backText}>Return to feed</ThemedText>
+      </TouchableOpacity>
+    </GradientBackground>
+  );
 
   return (
     <GradientBackground>
@@ -125,6 +137,7 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   title: {
+    color: "#fff",
     fontSize: 28,
     marginBottom: 16,
     lineHeight: 34,
@@ -149,7 +162,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   score: {
-    color: FrustraTheme.colors.secondary,
+    color: "#ff8eac",
     fontWeight: 'bold',
     fontSize: 16,
   },

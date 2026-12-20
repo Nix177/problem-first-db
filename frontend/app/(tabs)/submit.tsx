@@ -1,3 +1,4 @@
+import { demo, addExample } from '@/constants/demo';
 import React, { useState } from 'react';
 import { StyleSheet, TextInput, TouchableOpacity, View, Alert, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { GradientBackground } from '@/components/GradientBackground';
@@ -18,6 +19,12 @@ export default function SubmitScreen() {
             return;
         }
 
+        if(demo){
+            addExample(title.trim(),description.trim());
+            setTitle('');setDescription('');
+            router.navigate('/');
+            return;
+        }
         setSubmitting(true);
         try {
             await fetch(`${API_URL}/problems`, {
@@ -53,10 +60,11 @@ export default function SubmitScreen() {
             >
                 <ScrollView contentContainerStyle={styles.container}>
                     <View style={styles.header}>
-                        <ThemedText type="title">New Frustration</ThemedText>
+                        <ThemedText type="title" style={{color:"#fff"}}>{demo ? 'New local example' : 'New Frustration'}</ThemedText>
                         <ThemedText style={styles.subtitle}>What functionality is missing? What is broken?</ThemedText>
                     </View>
 
+                    {demo && <ThemedText style={{ color: '#E0FAFF', marginBottom: 12 }}>Local demo only. This entry disappears on reload.</ThemedText>}
                     <View style={styles.form}>
                         <ThemedText style={styles.label}>PROBLEM STATEMENT</ThemedText>
                         <TextInput

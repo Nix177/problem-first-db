@@ -1,5 +1,7 @@
+import { useFocusEffect } from 'expo-router';
+import { demo, readExamples, voteExample } from '@/constants/demo';
 import React, { useEffect, useState, useRef } from 'react';
-import { StyleSheet, FlatList, RefreshControl, View, ActivityIndicator, SafeAreaView, Animated, Dimensions, TouchableOpacity, ScrollView } from 'react-native';
+import { TextInput, StyleSheet, FlatList, RefreshControl, View, ActivityIndicator, SafeAreaView, Animated, Dimensions, TouchableOpacity, ScrollView } from 'react-native';
 import { GradientBackground } from '@/components/GradientBackground';
 import { ProblemCard, Problem } from '@/components/ProblemCard';
 import { FrustraTheme } from '@/constants/FrustraTheme';
@@ -19,8 +21,7 @@ export default function HomeScreen() {
 
   const fetchProblems = async () => {
     try {
-      const response = await fetch(`${API_URL}/problems`);
-      const data = await response.json();
+      const data = demo ? readExamples() : await (await fetch(`${API_URL}/problems`)).json();
       setProblems(data.sort((a: any, b: any) => b.score - a.score));
     } catch (error) {
       console.error(error);
@@ -31,14 +32,15 @@ export default function HomeScreen() {
   };
 
   useEffect(() => {
-    fetchProblems();
     Animated.parallel([
       Animated.timing(fadeAnim, { toValue: 1, duration: 800, useNativeDriver: true }),
       Animated.timing(slideAnim, { toValue: 0, duration: 600, useNativeDriver: true }),
     ]).start();
   }, []);
 
+  useFocusEffect(React.useCallback(() => { void fetchProblems(); }, []));
   const handleVote = async (id: number) => {
+    if(demo){voteExample(id); await fetchProblems(); return;}
     try {
       await fetch(`${API_URL}/vote/${id}`, {
         method: 'POST',
@@ -50,6 +52,12 @@ export default function HomeScreen() {
     }
   };
 
+  const [query,setQuery] = useState('');
+  const words = query.toLowerCase().trim().split(/\s+/);
+  const matches = problems.filter(p => {
+    const search = [p.title,p.description,...(p.tags || [])].join(' ').toLowerCase();
+    return words.every(word => search.includes(word));
+  });
   const totalVotes = problems.reduce((sum, p) => sum + p.score, 0);
   const foundingProblems = problems.filter(p => p.isFounding);
 
@@ -79,12 +87,13 @@ export default function HomeScreen() {
             colors={['rgba(0, 240, 255, 0.1)', 'transparent']}
             style={styles.heroGlow}
           />
-          <ThemedText style={styles.heroLabel}>THE PROBLEM DATABASE</ThemedText>
+          <ThemedText style={styles.heroLabel}>{demo ? 'LOCAL DEMO · SAMPLE DATA' : 'THE PROBLEM DATABASE'}</ThemedText>
           <ThemedText style={styles.heroTitle}>Turn Frustrations{'\n'}Into Fortunes</ThemedText>
           <ThemedText style={styles.heroSubtitle}>
             Every unicorn started with a complaint. We catalog the world's frustrations so you can build the next billion-dollar solution.
           </ThemedText>
 
+          {demo && <ThemedText style={{ color: '#E0FAFF', marginBottom: 16 }}>Votes and entries stay in this tab until you reload.</ThemedText>}
           <TouchableOpacity
             style={styles.heroCTA}
             onPress={() => router.push('/(tabs)/submit')}
@@ -119,7 +128,7 @@ export default function HomeScreen() {
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <ThemedText style={styles.sectionTitle}>🔥 Trending Problems</ThemedText>
-            <ThemedText style={styles.sectionSubtitle}>Highest validation this week</ThemedText>
+            <ThemedText style={styles.sectionSubtitle}>Most votes</ThemedText>
           </View>
 
           {problems.slice(0, 3).map((problem, index) => (
@@ -148,10 +157,14 @@ export default function HomeScreen() {
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <ThemedText style={styles.sectionTitle}>📋 All Problems</ThemedText>
-            <ThemedText style={styles.sectionSubtitle}>Browse the complete database</ThemedText>
+            <ThemedText style={styles.sectionSubtitle}>{matches.length} of {problems.length}</ThemedText>
           </View>
 
-          {problems.map((problem) => (
+          <TextInput accessibilityLabel="Search problems" placeholder="Search titles, descriptions or tags" placeholderTextColor="#adbbca"
+            value={query} onChangeText={setQuery} clearButtonMode="while-editing"
+            style={{fontSize:16, padding:14, color:'#fff', backgroundColor:'#13202a',borderRadius:12,marginBottom:14}} />
+          {!matches.length && <ThemedText style={{color:'#ddd'}}>No matches. Try a shorter phrase.</ThemedText>}
+          {matches.map((problem) => (
             <ProblemCard key={problem.id} problem={problem} onVote={handleVote} />
           ))}
         </View>
