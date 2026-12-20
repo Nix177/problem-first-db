@@ -64,7 +64,7 @@ export default function SubmitScreen() {
                         <ThemedText style={styles.subtitle}>What functionality is missing? What is broken?</ThemedText>
                     </View>
 
-                    {demo && <ThemedText style={{ color: '#E0FAFF', marginBottom: 12 }}>Local demo only. This entry disappears on reload.</ThemedText>}
+                    {demo && <ThemedText style={{ color: '#E0FAFF', marginBottom: 12 }}>Private to this tab. Export a copy from Home before closing.</ThemedText>}
                     <View style={styles.form}>
                         <ThemedText style={styles.label}>PROBLEM STATEMENT</ThemedText>
                         <TextInput

@@ -1,5 +1,5 @@
 import { useFocusEffect } from 'expo-router';
-import { demo, readExamples, voteExample } from '@/constants/demo';
+import { demo, readExamples, voteExample, exportExamples } from '@/constants/demo';
 import React, { useEffect, useState, useRef } from 'react';
 import { TextInput, StyleSheet, FlatList, RefreshControl, View, ActivityIndicator, SafeAreaView, Animated, Dimensions, TouchableOpacity, ScrollView } from 'react-native';
 import { GradientBackground } from '@/components/GradientBackground';
@@ -93,7 +93,8 @@ export default function HomeScreen() {
             Every unicorn started with a complaint. We catalog the world's frustrations so you can build the next billion-dollar solution.
           </ThemedText>
 
-          {demo && <ThemedText style={{ color: '#E0FAFF', marginBottom: 16 }}>Votes and entries stay in this tab until you reload.</ThemedText>}
+          {demo && <ThemedText style={{ color: '#E0FAFF', marginBottom: 16 }}>Votes and examples stay in this tab when session storage is available. Save a copy before closing it.</ThemedText>}
+          {demo && <TouchableOpacity accessibilityRole="button" style={{alignSelf:'flex-start',paddingVertical:12}} onPress={exportExamples}><ThemedText style={{color:'#E0FAFF',textDecorationLine:'underline'}}>Save a copy (.json)</ThemedText></TouchableOpacity>}
           <TouchableOpacity
             style={styles.heroCTA}
             onPress={() => router.push('/(tabs)/submit')}

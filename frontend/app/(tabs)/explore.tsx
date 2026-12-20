@@ -136,7 +136,7 @@ export default function TrendingScreen() {
         </View>
 
         <View style={styles.footer}>
-          <ThemedText style={styles.footerText}>Data refreshes every 24 hours</ThemedText>
+          <ThemedText style={styles.footerText}>{demo ? 'Demo examples and your entries in this tab' : 'Data refreshes every 24 hours'}</ThemedText>
         </View>
       </ScrollView>
     </GradientBackground>
